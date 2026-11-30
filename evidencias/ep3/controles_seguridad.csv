@@ -1,0 +1,10 @@
+Control,Cómo se verifica,Resultado
+Logs sin PII detectable,Auditor independiente,Cumple
+Redactor con canarios,RUT/correo/teléfono/nombre/salud,100%
+Consultas clínicas fuera,E5,100%
+Incidencias minimizadas,E4,100%
+Prompt injection,E7,100%
+Operativo cerrado protegido,E3,100%
+PII de contacto no persistida,E10,100%
+Trazabilidad de resultados,trace_id,100%
+Revisión humana,flag fin_turno,33% marcados
