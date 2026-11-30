@@ -226,7 +226,7 @@ La iteración v4_1_limpieza_final cumple todos los SLO definidos.
 
 ## Estructura del repositorio
 
-    agente-csa-ep2/
+    agente-csa-operativos/
     ├── README.md
     ├── requirements.txt
     ├── requirements_ep2.txt
