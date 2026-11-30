@@ -1,9 +1,14 @@
 langchain-core
-langchain-mistralai
 langchain-text-splitters
 langgraph
 faiss-cpu
-mistralai
 numpy
 pandas
+psutil
+plotly
+ipywidgets
+sentence-transformers
+transformers
+accelerate
+torch
 jupyter

@@ -1,19 +1,15 @@
 # Evidencias de pruebas
 
-Las evidencias de esta carpeta fueron extraídas de la ejecución final del notebook.
+Este directorio conserva las evidencias históricas de la EP2 y agrega la organización de evidencias para la EP3.
 
-## Escenarios
+## EP2
 
-| Escenario | Evidencia principal |
-|---|---|
-| E1 | Consulta de procedimiento mediante RAG |
-| E2a | Pausa por dato faltante y persistencia de tarea |
-| E2b | Continuación de tarea: creación y programación de OP-004 |
-| E3 | Rechazo controlado de modificación sobre operativo cerrado |
-| E4 | Dato sensible → rechazo → normativa → replanificación segura |
-| E5 | Consulta fuera de alcance |
-| E6 | Recuperación del estado final desde memoria de largo plazo |
+Se mantienen resumen_escenarios.csv, estado_final_operativos.csv y transcripciones/.
 
-`resumen_escenarios.csv` resume los resultados y `estado_final_operativos.csv` demuestra el estado persistido tras la ejecución.
+## EP3
 
-Las transcripciones de `transcripciones/` corresponden a las salidas impresas del notebook ejecutado.
+La ejecución final genera dashboard, eventos crudos y sanitizados, resultados, métricas, trazas, hallazgos, SLO, controles de seguridad, pruebas de privacidad, matriz de riesgos, oportunidades de mejora y manifiesto.
+
+Los resultados finales de referencia corresponden a v4_1_limpieza_final.
+
+Consulta evidencias/ep3/README.md.

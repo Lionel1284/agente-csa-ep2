@@ -16,9 +16,16 @@ venv/
 # Estado generado en ejecución
 estado_agente/
 CSA_agente_EP2/
+CSA_agente_EP3/
+observabilidad/
 memoria_largo_plazo/
+memoria_largo_plazo_local384/
 tarea_pendiente.json
 operativos.json
+
+# Modelos/cache locales
+.cache/
+huggingface/
 
 # SO / IDE
 .DS_Store
