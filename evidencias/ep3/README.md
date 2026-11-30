@@ -34,3 +34,15 @@ v4_1_limpieza_final
 - manifest_evidencias.json
 
 Estos archivos pueden copiarse a esta carpeta antes de la entrega final para conservar una evidencia estática de la ejecución validada.
+
+## Evidencias estáticas incluidas en el repositorio
+
+Para facilitar la revisión sin ejecutar el notebook, se incluyen copias CSV de la ejecución final validada:
+
+- `indicadores_globales.csv`
+- `metricas_por_escenario.csv`
+- `slo.csv`
+- `controles_seguridad.csv`
+- `comparacion_iteraciones.csv`
+
+El notebook ejecutado conserva además el resto de las salidas y visualizaciones de la EP3. Los archivos más voluminosos generados en Colab, como `dashboard.html` y los JSONL de eventos, no se duplican en GitHub para mantener el repositorio liviano.
