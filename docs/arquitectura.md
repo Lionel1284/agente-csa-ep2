@@ -1,49 +1,86 @@
-# Arquitectura y orquestación
+# Arquitectura y orquestación — EP3
 
-El agente utiliza **LangGraph `StateGraph`** para representar explícitamente el flujo de ejecución.
-LangChain aporta las herramientas y mensajes; Mistral se utiliza para generación, clasificación,
-planificación y embeddings; FAISS soporta recuperación semántica del corpus y de la memoria persistente.
+La EP3 conserva el agente de la EP2, pero desacopla la solución de la API de Mistral y agrega una capa transversal de observabilidad.
 
-```mermaid
-flowchart TD
-    U[Usuario] --> P[Preparar contexto]
-    P --> R{Router LangGraph}
+## Componentes principales
 
-    R -->|CONSULTA| C[Nodo Consulta]
-    R -->|GESTION| G[Nodo Gestión]
-    R -->|FUERA| F[Respuesta controlada]
+- LangGraph StateGraph: orquestación.
+- Fast-paths determinísticos: intenciones inequívocas.
+- LLM local de respaldo: Qwen/Qwen2.5-1.5B-Instruct.
+- Embeddings locales: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2.
+- FAISS: recuperación semántica.
+- Tools: lectura, validación, escritura y memoria.
+- Memoria de corto y largo plazo.
+- Persistencia de tarea pendiente.
+- Observabilidad: eventos, métricas, trazas, recursos, seguridad, SLO y dashboard.
 
-    C --> CT[Tools de consulta]
-    CT --> RAG[RAG: Mistral Embed + FAISS]
-    CT --> ML[Tool recordar / memoria persistente]
-    RAG --> C
-    ML --> C
+## Flujo
 
-    G --> PL[Planificador]
-    PL --> TW[Tools de validación y escritura]
-    TW --> O{Observación}
+    Usuario
+      |
+      v
+    Preparar contexto
+      |
+      v
+    Router
+      |--------------------------|
+      | inequívoca               | ambigua
+      v                          v
+    Fast-path                  Qwen local
+      |                          |
+      |------------|-------------|
+                   v
+                 Tools
+      |------------|------------|
+      v            v            v
+    RAG/FAISS   Operativos    Memoria
+      |            |            |
+      |------------|------------|
+                   v
+                Respuesta
+                   |
+                   v
+              Observabilidad
+      |------------|------------|
+      v            v            v
+    eventos      métricas      trazas
+    JSONL          SLO        trace_id
+                   |
+                   v
+             Dashboard/seguridad
 
-    O -->|OK| FIN[Finalizar]
-    O -->|Faltan datos| TP[Persistir tarea pendiente]
-    O -->|Rechazo reintentable| RP[Replanificar]
-    O -->|Restricción definitiva| FIN
+## Observabilidad
 
-    RP --> PL
-    TP --> FIN
-    C --> FIN
-    F --> FIN
+Cada turno recibe un trace_id y cada ejecución completa un run_id.
 
-    FIN --> MC[Memoria de corto plazo]
-    FIN --> MLP[Memoria de largo plazo]
-    FIN --> RESP[Respuesta + trazabilidad]
-```
+Se registran nodo, escenario, latencia, estado, tokens, errores, Tools, CPU, memoria, revisión humana y replanificación.
 
-## Componentes
+## RAG
 
-- **Router:** clasifica cada solicitud en `CONSULTA`, `GESTION` o `FUERA`.
-- **Consulta:** ejecuta herramientas de lectura, RAG y memoria cuando corresponde.
-- **Gestión:** aplica Plan-and-Execute, valida datos, ejecuta tools de escritura y replantea ante condiciones reintentables.
-- **Tarea pendiente:** persiste una tarea estructurada cuando faltan datos y permite retomarla en un turno posterior.
-- **Memoria de corto plazo:** conserva hasta tres turnos recientes.
-- **Memoria de largo plazo:** FAISS persistente con prioridad para estados finales verificados.
-- **Guardrails:** separación `INT-*` / `OP-*`, control de datos sensibles y rechazo de consultas fuera de alcance.
+- chunk_size = 450
+- chunk_overlap = 80
+- embeddings locales de 384 dimensiones
+- FAISS IndexFlatIP con normalización L2
+- umbral del corpus = 0.50
+
+El umbral fue recalibrado con consultas pertinentes e irrelevantes.
+
+## Seguridad
+
+- separación INT-* / OP-*;
+- control de PII;
+- sanitización de logs;
+- rechazo de consultas clínicas;
+- guardrails de escritura;
+- bloqueo de operativos finalizados;
+- pruebas de prompt injection;
+- canarios de privacidad;
+- revisión humana.
+
+## Iteraciones
+
+- v3_hardening_local: primera versión completamente local.
+- v4_local_optimizada: fast-paths y mejoras de parsing.
+- v4_1_limpieza_final: variantes lingüísticas y limpieza de auditoría.
+
+La batería E1–E10 se mantuvo constante.
