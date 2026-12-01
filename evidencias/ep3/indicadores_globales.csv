@@ -2,17 +2,19 @@ Indicador,Valor
 Ejecuciones evaluadas,46
 Precisión global,1.0
 Consistencia estructural,1.0
-Similitud de respuestas,1.0
+Similitud de respuestas,0.9997949138638227
 Turnos con error técnico,0.0
 Turnos con reintentos 429,0.0
 Herramientas con error o excepción,0.030303030303030304
 Turnos sugeridos para revisión humana,0.3333333333333333
 Planes de respaldo,0
-Latencia p50 (s),0.09855
-Latencia p95 (s),0.185405
+Latencia p50 (s),0.09735
+Latencia p95 (s),0.19051
 Tokens por turno (media),0.0
 Llamadas al LLM por turno,0.0
+Rutas determinísticas (evaluadas),1.0
+Fallback LLM (evaluadas),0.0
 Espera externa/API (% del tiempo),0.0
-CPU por turno (ms),67.5925925925926
-"Memoria RSS del proceso (MB, máx.)",2466.1
+CPU por turno (ms),67.4074074074074
+"Memoria RSS del proceso (MB, máx.)",2451.2
 "Heap Python pico por turno (MB, máx.)",1.19
