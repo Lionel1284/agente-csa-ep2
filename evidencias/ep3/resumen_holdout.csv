@@ -1,0 +1,2 @@
+Ejecuciones,Precisión holdout,Latencia p50 (s),Latencia p95 (s),Tokens/turno,Llamadas LLM/turno,Ruta determinística,Fallback LLM
+5,0.0,2.723,21.857,1840.1,2.00,0.0,1.0
