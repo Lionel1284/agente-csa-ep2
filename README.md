@@ -8,7 +8,7 @@ Proyecto académico desarrollado de forma incremental para las evaluaciones EP1,
 
 ## Estado actual
 
-La versión vigente corresponde a la EP3 — Observabilidad y trazabilidad. La EP2 se conserva como antecedente técnico e histórico.
+La versión vigente corresponde a la EP3 — Observabilidad y trazabilidad. La lógica funcional estable es `v4_1_limpieza_final` y la ejecución evaluativa vigente es `v4_2_validacion_holdout`, que agrega E11 como prueba independiente de generalización y la medición de rutas determinísticas vs. fallback LLM. La EP2 se conserva como antecedente técnico e histórico.
 
 | Evaluación | Foco | Estado |
 |---|---|---|
@@ -133,7 +133,9 @@ La capa de observabilidad registra:
 - CPU y memoria RSS;
 - trazabilidad completa;
 - controles de privacidad;
-- cumplimiento de SLO.
+- cumplimiento de SLO;
+- porcentaje de rutas determinísticas vs. fallback LLM;
+- evaluación holdout E11 de generalización.
 
 ## Batería E1–E10
 
@@ -155,6 +157,19 @@ La batería final contiene 46 ejecuciones.
 
 La batería no se modifica entre iteraciones de optimización.
 
+### E11 — holdout de generalización
+
+E11 se ejecuta por separado de E1–E10 y utiliza cinco consultas con redacciones nuevas que no se emplearon para ajustar los fast-paths. Su propósito es medir qué ocurre cuando una solicitud sale de los patrones determinísticos conocidos.
+
+Resultado de la ejecución `v4_2_validacion_holdout`:
+
+| Conjunto | Ejecuciones | Precisión | Ruta determinística | Fallback LLM |
+|---|---:|---:|---:|---:|
+| E1–E10 regresión | 46 | 100 % | 100 % | 0 % |
+| E11 holdout | 5 | 0 % | 0 % | 100 % |
+
+E11 registró p50 de 2,723 s, p95 de 21,857 s, 1840,1 tokens por turno y 2,00 llamadas LLM por turno. Este resultado se conserva tal como fue observado y **no se utiliza para reajustar reglas específicas**. La limitación se registra como oportunidad de mejora de alta prioridad.
+
 ## Evolución medida
 
 | Iteración | Precisión | Error técnico | p95 |
@@ -162,23 +177,29 @@ La batería no se modifica entre iteraciones de optimización.
 | v3_hardening_local | 52,2 % | 0 % | 22,898 s |
 | v4_local_optimizada | 95,7 % | 0 % | 0,192 s |
 | v4_1_limpieza_final | 100 % | 0 % | 0,185 s |
+| v4_2_validacion_holdout (E1–E10) | 100 % | 0 % | 0,191 s |
 
-La versión final completó 46/46 ejecuciones correctas con:
+La ejecución evaluativa v4.2 mantiene 46/46 ejecuciones correctas en E1–E10 con:
 
 - precisión global: 100 %;
 - consistencia estructural: 100 %;
 - error técnico: 0 %;
-- latencia p50: 0,099 s;
-- latencia p95: 0,185 s;
+- latencia p50: 0,097 s;
+- latencia p95: 0,191 s;
+- tokens por turno: 0;
+- llamadas LLM por turno: 0;
+- rutas determinísticas: 100 %;
 - espera externa/API: 0 %;
 - trazabilidad: 100 %;
 - canarios de privacidad: 100 %.
 
+El holdout E11 se reporta aparte y obtuvo 0/5. Esto evidencia una limitación de generalización del fallback LLM local frente a redacciones nuevas, sin invalidar la batería de regresión E1–E10.
+
 ### Nota sobre el LLM en la iteración final
 
-En v4_1_limpieza_final la batería E1–E10 fue resuelta completamente por fast-paths, guardrails y Tools determinísticas de alta confianza. Por ello, esa ejecución registró 0 llamadas LLM y 0 tokens por turno.
+En E1–E10, tanto v4.1 como la ejecución evaluativa v4.2 fueron resueltas completamente por fast-paths, guardrails y Tools determinísticas de alta confianza. Por ello, esa batería registró 0 llamadas LLM y 0 tokens por turno.
 
-Qwen permanece disponible como fallback para solicitudes ambiguas. Las iteraciones anteriores sí contienen trazas con inferencia generativa y permiten analizar el impacto del LLM en latencia y calidad.
+Qwen permanece disponible como fallback para solicitudes ambiguas. E11 fuerza precisamente ese escenario: las cinco consultas del holdout utilizaron fallback LLM y ninguna fue resuelta correctamente. El hallazgo se documenta como limitación de generalización y como oportunidad de mejora, no como resultado que deba ocultarse o ajustarse hasta obtener 100 %.
 
 ## Seguridad y uso responsable
 
@@ -208,7 +229,9 @@ El notebook genera un dashboard HTML con:
 - uso de tokens;
 - estados de Tools;
 - relación latencia/tokens;
-- explorador de trazas por trace_id.
+- explorador de trazas por trace_id;
+- comparación de rutas determinísticas vs. fallback LLM;
+- resultados del holdout E11 por separado.
 
 ## SLO de la versión final
 
@@ -222,7 +245,7 @@ El notebook genera un dashboard HTML con:
 | Trazabilidad | 100 % |
 | Canarios de privacidad | 100 % |
 
-La iteración v4_1_limpieza_final cumple todos los SLO definidos.
+La batería de regresión E1–E10 de `v4_2_validacion_holdout` cumple todos los SLO definidos. E11 se mantiene como prueba holdout independiente y no se mezcla con el cumplimiento de SLO de regresión.
 
 ## Estructura del repositorio
 
@@ -273,8 +296,9 @@ Instalación local:
 5. No es necesario crear secretos ni API Keys.
 6. La primera ejecución descargará los modelos locales.
 7. Ejecutar la batería E1–E10 completa.
-8. Revisar métricas, trazas, dashboard, seguridad y SLO.
-9. La evidencia final se guarda en CSA_agente_EP3/observabilidad/v4_1_limpieza_final/.
+8. Ejecutar E11 como holdout independiente, sin recalibrar reglas a partir de su resultado.
+9. Revisar métricas, mezcla de rutas, trazas, dashboard, seguridad, SLO y oportunidades de mejora.
+10. La evidencia final se guarda en `CSA_agente_EP3/observabilidad/v4_2_validacion_holdout/`.
 
 ## Evidencias generadas por EP3
 
@@ -294,7 +318,12 @@ Entre otros:
 - pruebas_privacidad_canarios.csv;
 - matriz_riesgos.csv;
 - oportunidades_mejora.csv;
-- manifest_evidencias.json.
+- manifest_evidencias.json;
+- resultados_holdout.csv;
+- resultados_holdout.jsonl;
+- metricas_holdout.csv;
+- resumen_holdout.csv;
+- rutas_ejecucion.csv.
 
 ## Compatibilidad con EP2
 
