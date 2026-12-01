@@ -1,0 +1,3 @@
+Conjunto,Ejecuciones,Ruta determinística,Fallback LLM
+E1–E10 regresión,46,1.0,0.0
+E11 holdout,5,0.0,1.0
